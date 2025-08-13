@@ -1,0 +1,879 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Planilha de Prospecção UGC</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+        
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+        
+        .data-controls {
+            background: #f8f9fa;
+            padding: 20px;
+            border-bottom: 2px solid #e9ecef;
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+        
+        .file-input-wrapper {
+            position: relative;
+            overflow: hidden;
+            display: inline-block;
+        }
+        
+        .file-input-wrapper input[type=file] {
+            position: absolute;
+            left: -9999px;
+        }
+        
+        .file-input-label {
+            background: #28a745;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.2s ease;
+            display: inline-block;
+        }
+        
+        .file-input-label:hover {
+            background: #218838;
+            transform: translateY(-1px);
+        }
+        
+        .tabs {
+            display: flex;
+            background: #f8f9fa;
+            border-bottom: 2px solid #e9ecef;
+        }
+        
+        .tab-button {
+            flex: 1;
+            padding: 15px 20px;
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+            color: #6c757d;
+            transition: all 0.3s ease;
+        }
+        
+        .tab-button.active {
+            background: white;
+            color: #667eea;
+            border-bottom: 3px solid #667eea;
+        }
+        
+        .tab-content {
+            display: none;
+            padding: 30px;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        .form-section {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+        }
+        
+        .form-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        label {
+            font-weight: 600;
+            margin-bottom: 5px;
+            color: #495057;
+        }
+        
+        input, select, textarea {
+            padding: 12px;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border-color 0.3s ease;
+        }
+        
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: transform 0.2s ease;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+        }
+        
+        .btn-download {
+            background: linear-gradient(135deg, #17a2b8 0%, #138496 100%);
+        }
+        
+        .table-container {
+            overflow-x: auto;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        th, td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid #e9ecef;
+        }
+        
+        th {
+            background: #f8f9fa;
+            font-weight: 600;
+            color: #495057;
+            position: sticky;
+            top: 0;
+        }
+        
+        tr:hover {
+            background: #f8f9fa;
+        }
+        
+        .status {
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+        
+        .status.enviado {
+            background: #fff3cd;
+            color: #856404;
+        }
+        
+        .status.respondeu {
+            background: #d1ecf1;
+            color: #0c5460;
+        }
+        
+        .status.fechou {
+            background: #d4edda;
+            color: #155724;
+        }
+        
+        .status.follow-up {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        
+        .delete-btn {
+            background: #dc3545;
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+        
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .stat-card {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+        
+        .stat-number {
+            font-size: 2.5em;
+            font-weight: 700;
+            color: #667eea;
+            margin-bottom: 5px;
+        }
+        
+        .stat-label {
+            color: #6c757d;
+            font-weight: 600;
+        }
+        
+        .templates {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+        }
+        
+        .template-card {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 10px;
+            border: 2px solid #e9ecef;
+        }
+        
+        .template-title {
+            font-weight: 700;
+            color: #495057;
+            margin-bottom: 15px;
+            font-size: 1.2em;
+        }
+        
+        .template-content {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            border: 1px solid #dee2e6;
+            font-family: monospace;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+        
+        .calendar-section {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+        }
+        
+        .calendar-title {
+            font-size: 1.5em;
+            font-weight: 700;
+            color: #495057;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        
+        .calendar-days {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+        }
+        
+        .day-card {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        .day-title {
+            font-weight: 700;
+            color: #667eea;
+            margin-bottom: 15px;
+            font-size: 1.1em;
+        }
+        
+        .day-tasks {
+            list-style: none;
+        }
+        
+        .day-tasks li {
+            padding: 8px 0;
+            border-bottom: 1px solid #f1f3f4;
+            color: #495057;
+        }
+        
+        .day-tasks li:last-child {
+            border-bottom: none;
+        }
+        
+        .time {
+            font-weight: 600;
+            color: #667eea;
+        }
+        
+        .alert {
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 8px;
+            font-weight: 600;
+        }
+        
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .alert-info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+        
+        .instructions {
+            background: #e7f3ff;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            border-left: 4px solid #667eea;
+        }
+        
+        .instructions h4 {
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+        
+        .instructions ol {
+            margin-left: 20px;
+            color: #495057;
+        }
+        
+        .instructions li {
+            margin-bottom: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📊 Planilha de Prospecção UGC</h1>
+            <p>Organize suas campanhas de prospecção e acompanhe resultados</p>
+        </div>
+        
+        <div class="data-controls">
+            <div class="file-input-wrapper">
+                <input type="file" id="fileInput" accept=".json" />
+                <label for="fileInput" class="file-input-label">📁 Carregar Dados</label>
+            </div>
+            <button class="btn btn-download" onclick="baixarDados()">💾 Baixar Dados</button>
+            <button class="btn" onclick="limparDados()" style="background: #dc3545;">🗑️ Limpar Tudo</button>
+        </div>
+        
+        <div class="tabs">
+            <button class="tab-button active" onclick="showTab('dashboard')">📈 Dashboard</button>
+            <button class="tab-button" onclick="showTab('prospeccao')">🎯 Prospecção</button>
+            <button class="tab-button" onclick="showTab('calendario')">📅 Calendário</button>
+            <button class="tab-button" onclick="showTab('templates')">📝 Templates</button>
+        </div>
+        
+        <!-- Dashboard Tab -->
+        <div id="dashboard" class="tab-content active">
+            <div class="instructions">
+                <h4>💡 Como usar:</h4>
+                <ol>
+                    <li><strong>Primeira vez:</strong> Adicione suas marcas na aba "Prospecção"</li>
+                    <li><strong>Salvar dados:</strong> Clique em "💾 Baixar Dados" para salvar um arquivo JSON</li>
+                    <li><strong>Carregar dados:</strong> Clique em "📁 Carregar Dados" e selecione seu arquivo JSON</li>
+                    <li><strong>Dica:</strong> Sempre baixe seus dados após fazer alterações!</li>
+                </ol>
+            </div>
+            
+            <div class="stats">
+                <div class="stat-card">
+                    <div class="stat-number" id="totalContatos">0</div>
+                    <div class="stat-label">Total de Contatos</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="totalRespostas">0</div>
+                    <div class="stat-label">Respostas Recebidas</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="totalFechados">0</div>
+                    <div class="stat-label">Negócios Fechados</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="taxaConversao">0%</div>
+                    <div class="stat-label">Taxa de Conversão</div>
+                </div>
+            </div>
+            
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Marca</th>
+                            <th>Nicho</th>
+                            <th>Contato</th>
+                            <th>Data Envio</th>
+                            <th>Status</th>
+                            <th>Próximo Follow-up</th>
+                            <th>Observações</th>
+                            <th>Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tabelaContatos">
+                        <!-- Dados serão inseridos aqui -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        
+        <!-- Prospecção Tab -->
+        <div id="prospeccao" class="tab-content">
+            <div class="form-section">
+                <h3>➕ Adicionar Nova Marca</h3>
+                <form id="formMarca">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="nomeMarca">Nome da Marca</label>
+                            <input type="text" id="nomeMarca" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="nicho">Nicho</label>
+                            <select id="nicho" required>
+                                <option value="">Selecione...</option>
+                                <option value="Fitness">Fitness</option>
+                                <option value="Moda">Moda</option>
+                                <option value="Suplementação">Suplementação</option>
+                                <option value="Skincare">Skincare</option>
+                                <option value="Tecnologia">Tecnologia</option>
+                                <option value="Alimentação">Alimentação</option>
+                                <option value="Casa & Decoração">Casa & Decoração</option>
+                                <option value="Outro">Outro</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="tamanhoMarca">Tamanho da Marca</label>
+                            <select id="tamanhoMarca" required>
+                                <option value="">Selecione...</option>
+                                <option value="Pequena/Local">Pequena/Local</option>
+                                <option value="Média">Média</option>
+                                <option value="Grande">Grande</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="contato">Contato (Instagram/Email/WhatsApp)</label>
+                            <input type="text" id="contato" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="dataEnvio">Data de Envio</label>
+                            <input type="date" id="dataEnvio" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="status">Status</label>
+                            <select id="status" required>
+                                <option value="Enviado">Enviado</option>
+                                <option value="Respondeu">Respondeu</option>
+                                <option value="Fechou">Fechou</option>
+                                <option value="Follow-up">Follow-up Necessário</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="proximoFollowup">Próximo Follow-up</label>
+                            <input type="date" id="proximoFollowup">
+                        </div>
+                        <div class="form-group">
+                            <label for="observacoes">Observações</label>
+                            <textarea id="observacoes" rows="3" placeholder="Detalhes do contato, resposta recebida, etc."></textarea>
+                        </div>
+                    </div>
+                    
+                    <button type="submit" class="btn">Adicionar Marca</button>
+                </form>
+            </div>
+        </div>
+        
+        <!-- Calendário Tab -->
+        <div id="calendario" class="tab-content">
+            <div class="calendar-section">
+                <div class="calendar-title">📅 Calendário Semanal de Prospecção</div>
+                <div class="calendar-days">
+                    <div class="day-card">
+                        <div class="day-title">📌 Segunda-feira</div>
+                        <ul class="day-tasks">
+                            <li><span class="time">09h-10h:</span> Pesquisa de 10 marcas novas</li>
+                            <li><span class="time">14h-15h:</span> Interação prévia (curtir e comentar)</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="day-card">
+                        <div class="day-title">📌 Terça-feira</div>
+                        <ul class="day-tasks">
+                            <li><span class="time">10h-11h:</span> Envio para 5 marcas pequenas/locais</li>
+                            <li><span class="time">15h-16h:</span> Envio para 3 marcas médias/grandes</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="day-card">
+                        <div class="day-title">📌 Quarta-feira</div>
+                        <ul class="day-tasks">
+                            <li><span class="time">09h-10h:</span> Organização do CRM</li>
+                            <li><span class="time">14h-15h:</span> Follow-up (5-7 dias)</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="day-card">
+                        <div class="day-title">📌 Quinta-feira</div>
+                        <ul class="day-tasks">
+                            <li><span class="time">10h-11h:</span> Mensagens para marcas já interagidas</li>
+                            <li><span class="time">15h-16h:</span> Criação de vídeos para portfólio</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="day-card">
+                        <div class="day-title">📌 Sexta-feira</div>
+                        <ul class="day-tasks">
+                            <li><span class="time">09h-10h:</span> Revisão da semana</li>
+                            <li><span class="time">14h-15h:</span> Interação para próxima semana</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Templates Tab -->
+        <div id="templates" class="tab-content">
+            <div class="templates">
+                <div class="template-card">
+                    <div class="template-title">📱 Template para DM (Marcas Pequenas)</div>
+                    <div class="template-content">
+Oi, [NOME DA MARCA]! 👋
+
+Sou criadora de conteúdo e amo o trabalho de vocês! Já acompanho o perfil há um tempo e me identifico muito com os valores da marca.
+
+Gostaria de propor uma parceria para criar conteúdos autênticos para vocês. Tenho experiência com [SEU NICHO] e um público engajado de [NÚMERO] seguidores.
+
+Posso criar:
+• Vídeos de unboxing
+• Reviews autênticos
+• Stories do dia a dia
+
+Que tal conversarmos sobre como posso ajudar a marca a alcançar mais pessoas?
+
+Meu portfólio: [SEU LINK]
+
+Aguardo o retorno! 💜
+                    </div>
+                </div>
+                
+                <div class="template-card">
+                    <div class="template-title">✉️ Template para E-mail (Marcas Médias/Grandes)</div>
+                    <div class="template-content">
+Assunto: Proposta de Parceria UGC - [SEU NOME]
+
+Olá, equipe [NOME DA MARCA]!
+
+Meu nome é [SEU NOME] e sou criadora de conteúdo especializada em [SEU NICHO]. Tenho acompanhado o trabalho da [NOME DA MARCA] e me impressiono com a qualidade dos produtos e valores da empresa.
+
+SOBRE MIM:
+• [NÚMERO] seguidores no Instagram
+• [NÚMERO]% de engajamento médio
+• Público-alvo: [DESCRIÇÃO DO PÚBLICO]
+• Experiência em parcerias com [MARCAS SIMILARES]
+
+PROPOSTA:
+Gostaria de propor uma parceria para criação de conteúdo autêntico (UGC) que conecte a marca com meu público de forma natural e genuína.
+
+ENTREGÁVEIS:
+• X vídeos/posts para feed
+• X stories
+• X reels
+• Direitos de uso para a marca
+
+PORTFÓLIO:
+[LINK DO PORTFÓLIO]
+
+Fico à disposição para discutirmos valores e detalhes da parceria.
+
+Aguardo seu retorno!
+
+Atenciosamente,
+[SEU NOME]
+[SEUS CONTATOS]
+                    </div>
+                </div>
+                
+                <div class="template-card">
+                    <div class="template-title">🔄 Template para Follow-up</div>
+                    <div class="template-content">
+Oi, [NOME DA MARCA]! 
+
+Espero que estejam bem! 😊
+
+Enviei uma proposta de parceria há alguns dias e gostaria de saber se tiveram a oportunidade de analisar.
+
+Entendo que vocês devem receber muitas propostas, mas acredito que podemos criar algo muito legal juntos!
+
+Caso precisem de mais informações ou queiram ver exemplos específicos do meu trabalho, fico à disposição.
+
+Aguardo o retorno de vocês! 💜
+
+[SEU NOME]
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Dados armazenados na memória (não mais localStorage)
+        let marcas = [];
+
+        // Função para mostrar tabs
+        function showTab(tabName) {
+            // Esconder todas as tabs
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            // Remover classe active de todos os botões
+            document.querySelectorAll('.tab-button').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            
+            // Mostrar tab selecionada
+            document.getElementById(tabName).classList.add('active');
+            event.target.classList.add('active');
+            
+            // Atualizar dashboard se necessário
+            if (tabName === 'dashboard') {
+                atualizarDashboard();
+            }
+        }
+
+        // Função para adicionar nova marca
+        document.getElementById('formMarca').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const novaMarca = {
+                id: Date.now(),
+                nome: document.getElementById('nomeMarca').value,
+                nicho: document.getElementById('nicho').value,
+                tamanho: document.getElementById('tamanhoMarca').value,
+                contato: document.getElementById('contato').value,
+                dataEnvio: document.getElementById('dataEnvio').value,
+                status: document.getElementById('status').value,
+                proximoFollowup: document.getElementById('proximoFollowup').value,
+                observacoes: document.getElementById('observacoes').value
+            };
+            
+            marcas.push(novaMarca);
+            
+            // Limpar formulário
+            this.reset();
+            
+            // Atualizar dashboard
+            atualizarDashboard();
+            
+            mostrarAlerta('Marca adicionada com sucesso! 🎉', 'success');
+        });
+
+        // Função para deletar marca
+        function deletarMarca(id) {
+            if (confirm('Tem certeza que deseja deletar esta marca?')) {
+                marcas = marcas.filter(marca => marca.id !== id);
+                atualizarDashboard();
+                mostrarAlerta('Marca deletada com sucesso!', 'success');
+            }
+        }
+
+        // Função para atualizar dashboard
+        function atualizarDashboard() {
+            // Atualizar estatísticas
+            const totalContatos = marcas.length;
+            const totalRespostas = marcas.filter(m => m.status === 'Respondeu' || m.status === 'Fechou').length;
+            const totalFechados = marcas.filter(m => m.status === 'Fechou').length;
+            const taxaConversao = totalContatos > 0 ? ((totalFechados / totalContatos) * 100).toFixed(1) : 0;
+            
+            document.getElementById('totalContatos').textContent = totalContatos;
+            document.getElementById('totalRespostas').textContent = totalRespostas;
+            document.getElementById('totalFechados').textContent = totalFechados;
+            document.getElementById('taxaConversao').textContent = taxaConversao + '%';
+            
+            // Atualizar tabela
+            const tbody = document.getElementById('tabelaContatos');
+            tbody.innerHTML = '';
+            
+            if (marcas.length === 0) {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td colspan="8" style="text-align: center; padding: 40px; color: #6c757d;">
+                        📝 Nenhuma marca adicionada ainda. Vá para a aba "Prospecção" para começar!
+                    </td>
+                `;
+                tbody.appendChild(row);
+                return;
+            }
+            
+            marcas.forEach(marca => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td><strong>${marca.nome}</strong><br><small>${marca.tamanho}</small></td>
+                    <td>${marca.nicho}</td>
+                    <td>${marca.contato}</td>
+                    <td>${formatarData(marca.dataEnvio)}</td>
+                    <td><span class="status ${marca.status.toLowerCase().replace(' ', '-')}">${marca.status}</span></td>
+                    <td>${marca.proximoFollowup ? formatarData(marca.proximoFollowup) : '-'}</td>
+                    <td>${marca.observacoes || '-'}</td>
+                    <td><button class="delete-btn" onclick="deletarMarca(${marca.id})">Deletar</button></td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        // Função para formatar data
+        function formatarData(dataString) {
+            if (!dataString) return '-';
+            const data = new Date(dataString + 'T00:00:00');
+            return data.toLocaleDateString('pt-BR');
+        }
+
+        // Função para baixar dados
+        function baixarDados() {
+            const dados = {
+                marcas: marcas,
+                dataExportacao: new Date().toISOString(),
+                versao: '1.0'
+            };
+            
+            const blob = new Blob([JSON.stringify(dados, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `prospeccao-ugc-${new Date().toISOString().split('T')[0]}.json`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            
+            mostrarAlerta('Dados baixados com sucesso! 💾', 'success');
+        }
+
+        // Função para carregar dados
+        document.getElementById('fileInput').addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const dados = JSON.parse(e.target.result);
+                    
+                    if (dados.marcas && Array.isArray(dados.marcas)) {
+                        marcas = dados.marcas;
+                        atualizarDashboard();
+                        mostrarAlerta(`Dados carregados com sucesso! ${marcas.length} marcas importadas. 🎉`, 'success');
+                    } else {
+                        throw new Error('Formato de arquivo inválido');
+                    }
+                } catch (error) {
+                    mostrarAlerta('Erro ao carregar arquivo. Verifique se é um arquivo JSON válido.', 'error');
+                }
+            };
+            reader.readAsText(file);
+            
+            // Limpar o input
+            e.target.value = '';
+        });
+
+        // Função para limpar dados
+        function limparDados() {
+            if (confirm('⚠️ ATENÇÃO: Isso vai apagar TODOS os seus dados!\n\nTem certeza que deseja continuar?')) {
+                marcas = [];
+                atualizarDashboard();
+                mostrarAlerta('Todos os dados foram limpos!', 'info');
+            }
+        }
+
+        // Função para mostrar alertas
+        function mostrarAlerta(mensagem, tipo) {
+            // Remove alertas existentes
+            const alertasExistentes = document.querySelectorAll('.alert');
+            alertasExistentes.forEach(alerta => alerta.remove());
+            
+            const alerta = document.createElement('div');
+            alerta.className = `alert alert-${tipo === 'error' ? 'danger' : tipo === 'success' ? 'success' : 'info'}`;
+            alerta.textContent = mensagem;
+            alerta.style.position = 'fixed';
+            alerta.style.top = '20px';
+            alerta.style.right = '20px';
+            alerta.style.zIndex = '9999';
+            alerta.style.maxWidth = '400px';
+            alerta.style.boxShadow = '0 4px 12px rgba(0,0,0,0.15)';
+            
+            document.body.appendChild(alerta);
+            
+            // Remove automaticamente após 5 segundos
+            setTimeout(() => {
+                if (alerta.parentNode) {
+                    alerta.remove();
+                }
+            }, 5000);
+        }
+
+        // Carregar dados ao inicializar
+        document.addEventListener('DOMContentLoaded', function() {
+            atualizarDashboard();
+            // Definir data atual como padrão
+            document.getElementById('dataEnvio').valueAsDate = new Date();
+        });
+    </script>
+</body>
+</html>
